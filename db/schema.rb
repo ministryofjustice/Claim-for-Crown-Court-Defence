@@ -420,6 +420,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_132500) do
   end
 
   create_table "login_routes", id: :integer, default: nil, force: :cascade do |t|
+    t.boolean "dual_login_tester", default: false, null: false
     t.string "login_method", default: "legacy", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

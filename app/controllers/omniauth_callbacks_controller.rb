@@ -109,7 +109,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def log_omniauth_payload(auth)
-    return unless Rails.env.development?
+    #return unless Rails.env.development?
 
     auth_hash = auth.to_h
     credentials = auth_hash['credentials'] || {}

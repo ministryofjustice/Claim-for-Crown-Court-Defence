@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Silas::Roles do
   subject(:role_mapping) { described_class.new(raw) }
 
-  let(:raw) { { 'LAA_ROLES' => laa_roles } }
+  let(:raw) { { 'LAA_APP_ROLES' => laa_roles } }
   let(:laa_roles) { [] }
 
   describe '#empty?' do
@@ -23,6 +23,30 @@ RSpec.describe Silas::Roles do
       let(:laa_roles) { ['Unknown'] }
 
       it { is_expected.not_to be_empty }
+    end
+  end
+
+  describe 'role claim selection' do
+    context 'with only the legacy LAA_ROLES claim' do
+      let(:raw) { { 'LAA_ROLES' => ['Caseworker'] } }
+
+      it 'falls back to LAA_ROLES' do
+        expect(role_mapping.case_worker_roles).to eq ['case_worker']
+      end
+    end
+
+    context 'with both LAA_APP_ROLES and LAA_ROLES claims' do
+      let(:raw) { { 'LAA_APP_ROLES' => ['Advocate'], 'LAA_ROLES' => ['Caseworker'] } }
+
+      it 'prefers LAA_APP_ROLES' do
+        expect(role_mapping.persona_type).to eq ExternalUser.name
+      end
+    end
+
+    context 'with an empty LAA_APP_ROLES claim alongside LAA_ROLES' do
+      let(:raw) { { 'LAA_APP_ROLES' => [], 'LAA_ROLES' => ['Caseworker'] } }
+
+      it { is_expected.to be_empty }
     end
   end
 
@@ -148,7 +172,7 @@ RSpec.describe Silas::Roles do
 
         it 'rejects roles without superadmin authorisation' do
           expect { role_mapping.validate_super_admin! }.to raise_error(
-            described_class::NoApplicableRoles, 'No applicable roles found in LAA_ROLES'
+            described_class::NoApplicableRoles, 'No applicable roles found in LAA_APP_ROLES'
           )
         end
       end
@@ -309,7 +333,7 @@ RSpec.describe Silas::Roles do
         it 'rejects synchronisation without changing the current roles', :aggregate_failures do
           expect do
             expect { role_mapping.sync!(user) }.to raise_error(
-              described_class::NoApplicableRoles, 'No applicable roles found in LAA_ROLES'
+              described_class::NoApplicableRoles, 'No applicable roles found in LAA_APP_ROLES'
             )
           end.not_to change { user.persona.reload.roles }
         end

@@ -10,7 +10,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
       user.login_route.update!(login_method: LoginRoute::ENTRA)
       request.env['devise.mapping'] = Devise.mappings[:user]
       request.env['omniauth.auth'] = omniauth_auth(callback_email)
-      request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = ['Caseworker']
+      request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = ['Caseworker']
     end
 
     context 'when the Entra email matches the identified email' do
@@ -23,8 +23,22 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
         expect(response).to redirect_to case_workers_root_path
       end
 
+      context 'when the callback only sends the legacy LAA_ROLES claim' do
+        before do
+          raw_info = request.env['omniauth.auth'].extra.raw_info
+          raw_info.delete('LAA_APP_ROLES')
+          raw_info['LAA_ROLES'] = ['LAA Administrator']
+        end
+
+        it 'synchronises roles from LAA_ROLES' do
+          get :entra_mock
+          expect(user.persona.reload.roles).to eq ['admin']
+          expect(response).to redirect_to case_workers_admin_root_path
+        end
+      end
+
       context 'when SiLAS assigns the administrator role' do
-        before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = ['LAA Administrator'] }
+        before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = ['LAA Administrator'] }
 
         it 'synchronises roles before choosing the landing page' do
           get :entra_mock
@@ -36,7 +50,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
       context 'with an external user' do
         let(:user) { create(:external_user).user }
 
-        before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = %w[Advocate Administrator] }
+        before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = %w[Advocate Administrator] }
 
         it 'synchronises the external user roles and signs in' do
           get :entra_mock
@@ -48,7 +62,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
       context 'when SiLAS supplies both advocate and litigator roles for an AGFS chamber' do
         let(:user) { create(:external_user, :advocate).user }
 
-        before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = %w[Advocate Litigator] }
+        before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = %w[Advocate Litigator] }
 
         it 'signs in with only the provider-permitted roles' do
           get :entra_mock
@@ -67,7 +81,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
       context 'when SiLAS supplies only litigator roles for an AGFS chamber' do
         let(:user) { create(:external_user, :advocate).user }
 
-        before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = ['Litigator'] }
+        before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = ['Litigator'] }
 
         it 'rejects sign-in with a no applicable roles message' do
           get :entra_mock
@@ -139,7 +153,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
 
         invalid_super_admin_roles.each do |roles|
           context "with #{roles.inspect} supplied roles" do
-            before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = roles }
+            before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = roles }
 
             it 'rejects sign-in with a no applicable roles message' do
               get callback
@@ -156,7 +170,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
         end
 
         context 'with the Super Administrator role' do
-          before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = ['Super Administrator'] }
+          before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = ['Super Administrator'] }
 
           it 'signs in without changing the stored persona' do
             expect { get callback }.not_to change { user.reload.attributes.slice('persona_type', 'persona_id') }
@@ -180,7 +194,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
           context "with #{roles.inspect} for a #{persona} using #{callback}" do
             let(:user) { create(persona).user }
 
-            before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = roles }
+            before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = roles }
 
             it 'rejects sign-in without changing the account' do
               expect { get callback }.not_to change { user.persona.reload.attributes }
@@ -196,7 +210,8 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
           let(:user) { create(persona).user }
 
           before do
-            request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = ['Caseworker', 'Advocate', 'Super Administrator']
+            request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] =
+              ['Caseworker', 'Advocate', 'Super Administrator']
           end
 
           it 'rejects sign-in without changing the stored persona or roles' do
@@ -215,7 +230,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
 
           invalid_roles.each do |roles|
             context "with #{roles.inspect} supplied roles" do
-              before { request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = roles }
+              before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = roles }
 
               it 'rejects sign-in with a no applicable roles message' do
                 get callback
@@ -235,7 +250,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
           context 'with roles applicable only to another persona' do
             before do
               roles = persona == :case_worker ? ['Advocate'] : ['Caseworker']
-              request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = roles
+              request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = roles
             end
 
             it 'rejects sign-in' do
@@ -269,7 +284,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
       user.login_route.update!(login_method: LoginRoute::ENTRA)
       request.env['devise.mapping'] = Devise.mappings[:user]
       request.env['omniauth.auth'] = omniauth_auth(user.email)
-      request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = %w[Advocate Administrator]
+      request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = %w[Advocate Administrator]
       request.env['omniauth.auth'].extra.raw_info['LAA_ACCOUNTS'] = ['123AB']
       DualLogin.new(session).identify(user.email)
     end
@@ -390,7 +405,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
         let(:user) { create(persona).user }
 
         it 'signs in the existing account using its stored persona' do
-          request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = roles
+          request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = roles
           expect { get :entra_id }.not_to change { user.reload.attributes.slice('persona_type', 'persona_id') }
           expect(controller.current_user).to eq user
           expect(response).to redirect_to public_send(destination)
@@ -411,7 +426,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
     %i[entra_id entra_mock].each do |callback|
       it "rejects revoked approval in #{callback} before changing roles or signing in" do # rubocop:disable RSpec/ExampleLength
         user.login_route.update!(dual_login_tester: false)
-        request.env['omniauth.auth'].extra.raw_info['LAA_ROLES'] = ['LAA Administrator']
+        request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = ['LAA Administrator']
         get callback
         expect(response).to redirect_to sign_in_path
         expect(flash[:alert]).to eq I18n.t('session_routing.unavailable')
@@ -433,7 +448,7 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
     let(:auth) do
       OmniAuth::AuthHash.new(
         info: { email: 'new-entra-user@example.com', first_name: 'Test', last_name: 'User' },
-        extra: { raw_info: { 'LAA_ROLES' => ['Caseworker', 'Beta Tester'] } }
+        extra: { raw_info: { 'LAA_APP_ROLES' => ['Caseworker', 'Beta Tester'] } }
       )
     end
 
@@ -446,8 +461,8 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
       end
 
       [
-        { 'LAA_ROLES' => ['Super Administrator'] },
-        { 'LAA_ROLES' => ['Super Administrator', 'Caseworker'] },
+        { 'LAA_APP_ROLES' => ['Super Administrator'] },
+        { 'LAA_APP_ROLES' => ['Super Administrator', 'Caseworker'] },
         { 'persona' => 'SuperAdmin' }
       ].each do |claims|
         context "with #{claims.inspect}" do
@@ -486,10 +501,10 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
     end
 
     {
-      'missing firm name' => { 'LAA_ROLES' => ['Litigator'] },
-      'missing accounts' => { 'LAA_ROLES' => ['Litigator'], 'FIRM_NAME' => 'New Entra Firm' },
+      'missing firm name' => { 'LAA_APP_ROLES' => ['Litigator'] },
+      'missing accounts' => { 'LAA_APP_ROLES' => ['Litigator'], 'FIRM_NAME' => 'New Entra Firm' },
       'invalid accounts' => {
-        'LAA_ROLES' => ['Litigator'], 'FIRM_NAME' => 'New Entra Firm', 'LAA_ACCOUNTS' => ['INVALID']
+        'LAA_APP_ROLES' => ['Litigator'], 'FIRM_NAME' => 'New Entra Firm', 'LAA_ACCOUNTS' => ['INVALID']
       }
     }.each do |description, claims|
       context "with #{description}" do
@@ -507,13 +522,13 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
 
     {
       'missing case worker roles' => {},
-      'unrecognised case worker roles' => { 'LAA_ROLES' => ['Unknown'] },
-      'beta tester without an application role' => { 'LAA_ROLES' => ['Beta Tester', 'Unknown'] },
+      'unrecognised case worker roles' => { 'LAA_APP_ROLES' => ['Unknown'] },
+      'beta tester without an application role' => { 'LAA_APP_ROLES' => ['Beta Tester', 'Unknown'] },
       'missing external user roles' => {
         'persona' => 'ExternalUser', 'FIRM_NAME' => 'New Entra Firm', 'LAA_ACCOUNTS' => ['9A123B']
       },
       'roles not permitted by the provider' => {
-        'LAA_ROLES' => ['Advocate'], 'FIRM_NAME' => 'New Entra Firm', 'LAA_ACCOUNTS' => ['9A123B']
+        'LAA_APP_ROLES' => ['Advocate'], 'FIRM_NAME' => 'New Entra Firm', 'LAA_ACCOUNTS' => ['9A123B']
       }
     }.each do |description, claims|
       context "with #{description}" do

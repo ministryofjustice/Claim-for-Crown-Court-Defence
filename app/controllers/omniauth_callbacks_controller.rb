@@ -64,11 +64,13 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def log_laa_roles(auth)
     raw = auth.extra&.raw_info || {}
+    claim = Silas::Roles.role_claim(raw)
     Rails.logger.info({
       event: 'omniauth_laa_roles',
       email: auth.info&.email.to_s.downcase,
-      laa_roles_present: raw.key?('LAA_ROLES'),
-      laa_roles: raw['LAA_ROLES']
+      laa_roles_present: claim.present?,
+      laa_roles_claim: claim,
+      laa_roles: claim && raw[claim]
     }.to_json)
   end
 
@@ -194,7 +196,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def extract_case_worker_roles(raw)
     role_mapping = Silas::Roles.new(raw)
-    raise Silas::Roles::NoApplicableRoles, 'Missing LAA_ROLES in auth payload' if role_mapping.empty?
+    raise Silas::Roles::NoApplicableRoles, 'Missing LAA_APP_ROLES in auth payload' if role_mapping.empty?
 
     role_mapping.case_worker_roles!
   end
@@ -368,13 +370,13 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def extract_external_user_roles(raw, provider)
     role_mapping = Silas::Roles.new(raw)
-    raise Silas::Roles::NoApplicableRoles, 'Missing LAA_ROLES in auth payload' if role_mapping.empty?
+    raise Silas::Roles::NoApplicableRoles, 'Missing LAA_APP_ROLES in auth payload' if role_mapping.empty?
 
     mapped = role_mapping.external_user_roles
-    raise Silas::Roles::NoApplicableRoles, 'No valid external user roles found in LAA_ROLES' if mapped.empty?
+    raise Silas::Roles::NoApplicableRoles, 'No valid external user roles found in LAA_APP_ROLES' if mapped.empty?
 
     roles = provider.available_external_user_roles & mapped
-    raise Silas::Roles::NoApplicableRoles, 'No valid external user roles found in LAA_ROLES' if roles.empty?
+    raise Silas::Roles::NoApplicableRoles, 'No valid external user roles found in LAA_APP_ROLES' if roles.empty?
 
     roles
   end

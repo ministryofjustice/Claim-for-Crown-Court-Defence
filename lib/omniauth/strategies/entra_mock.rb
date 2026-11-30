@@ -63,7 +63,7 @@ module OmniAuth
           'first_name' => 'Mock',
           'last_name' => 'Caseworker',
           'persona' => 'CaseWorker',
-          'LAA_ROLES' => ['Caseworker'],
+          'LAA_APP_ROLES' => ['Caseworker'],
           'location' => 'Mock Location'
         }
       end

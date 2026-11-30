@@ -23,7 +23,7 @@ RSpec.describe 'Dual-login Entra gating', :aggregate_failures do
     user.login_route.update!(login_method: LoginRoute::ENTRA, dual_login_tester: approved)
     post dual_login_path, params: { email: user.email }
     OmniAuth.config.add_mock(
-      :entra_id, uid: 'test-uid', info: { email: user.email }, extra: { raw_info: { LAA_ROLES: ['Caseworker'] } }
+      :entra_id, uid: 'test-uid', info: { email: user.email }, extra: { raw_info: { LAA_APP_ROLES: ['Caseworker'] } }
     )
   end
 
@@ -133,7 +133,7 @@ RSpec.describe 'Dual-login Entra gating', :aggregate_failures do
       allow(Settings).to receive(:dual_login_enabled?).and_return(enabled)
       identify_entra
       OmniAuth.config.add_mock(
-        :entra_id, uid: 'test-uid', info: { email: user.email }, extra: { raw_info: { LAA_ROLES: [] } }
+        :entra_id, uid: 'test-uid', info: { email: user.email }, extra: { raw_info: { LAA_APP_ROLES: [] } }
       )
       follow_redirect!
       expect { follow_redirect! }.not_to change { user.persona.reload.roles }
@@ -183,7 +183,7 @@ RSpec.describe 'Dual-login Entra gating', :aggregate_failures do
   it 'supports the real local mock strategy after approved identification' do
     identify_entra
     OmniAuth.config.test_mode = false
-    payload = { email: user.email, first_name: 'Test', last_name: 'Tester', LAA_ROLES: ['Caseworker'] }.to_json
+    payload = { email: user.email, first_name: 'Test', last_name: 'Tester', LAA_APP_ROLES: ['Caseworker'] }.to_json
     Dotenv.modify('ENTRA_MOCK_JSON' => payload, 'ENTRA_MOCK_HTTP_STATUS' => '200') do
       get '/users/auth/entra_mock'
       follow_redirect!

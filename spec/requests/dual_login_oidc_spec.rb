@@ -11,7 +11,7 @@ RSpec.describe 'Dual-login OpenID Connect authentication', :aggregate_failures d
   let(:token_signing_key) { signing_key }
   let(:roles) { ['Caseworker'] }
   let(:claim_source) { :id_token }
-  let(:identity_claims) { { email: user.email.upcase, LAA_ROLES: roles } }
+  let(:identity_claims) { { email: user.email.upcase, LAA_APP_ROLES: roles } }
 
   before do
     allow(Settings).to receive_messages(feature_flags_enabled?: true, active_features: [], dual_login_enabled?: false)

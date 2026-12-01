@@ -2195,9 +2195,9 @@ svg-tags@^1.0.0:
   integrity sha512-ovssysQTa+luh7A5Weu3Rta6FJlFBBbInjOh722LIt6klpU2/HtdUbszju/G4devcvk8PGt7FCLv5wftu3THUA==
 
 table@^6.9.0:
-  version "6.10.1"
-  resolved "https://registry.yarnpkg.com/table/-/table-6.10.1.tgz#cae3bd5d21e33393b579ce696105aa145d76bf6c"
-  integrity sha512-f05boz6UD5S70AJiUxqKOnDuE45mBIVagX490oQmcW38+Lq/H1s7CjIpFgJjR/kpV87L4lw/AN+14D2PktQJsQ==
+  version "6.10.2"
+  resolved "https://registry.yarnpkg.com/table/-/table-6.10.2.tgz#37e3c1b340d9fc0605e497a4fa636aa5b7c29b44"
+  integrity sha512-8hxlFbKvz0li0OBM24GXVZjoY+tUweFlcLAiJVoSSg9+J/SyigcLPcNDcq9uIH6GaB1P6YN4WLPFblhWxetPHQ==
   dependencies:
     ajv "^8.0.1"
     slice-ansi "^4.0.0"

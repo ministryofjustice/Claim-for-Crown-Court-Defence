@@ -23,20 +23,6 @@ RSpec.describe OmniauthCallbacksController, :aggregate_failures do
         expect(response).to redirect_to case_workers_root_path
       end
 
-      context 'when the callback only sends the legacy LAA_ROLES claim' do
-        before do
-          raw_info = request.env['omniauth.auth'].extra.raw_info
-          raw_info.delete('LAA_APP_ROLES')
-          raw_info['LAA_ROLES'] = ['LAA Administrator']
-        end
-
-        it 'synchronises roles from LAA_ROLES' do
-          get :entra_mock
-          expect(user.persona.reload.roles).to eq ['admin']
-          expect(response).to redirect_to case_workers_admin_root_path
-        end
-      end
-
       context 'when SiLAS assigns the administrator role' do
         before { request.env['omniauth.auth'].extra.raw_info['LAA_APP_ROLES'] = ['LAA Administrator'] }
 

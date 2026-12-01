@@ -19,18 +19,12 @@ module Silas
     }.freeze
 
     SUPER_ADMIN_ROLE = 'Super Administrator'.freeze
-    # Ordered by preference; some environments still send the legacy LAA_ROLES claim.
-    ROLE_CLAIMS = %w[LAA_APP_ROLES LAA_ROLES].freeze
-    NO_APPLICABLE_ROLES_MESSAGE = 'No applicable roles found in LAA_APP_ROLES'.freeze
-
-    def self.role_claim(raw)
-      ROLE_CLAIMS.find { |claim| raw.key?(claim) }
-    end
+    ROLE_CLAIM = 'LAA_APP_ROLES'.freeze
+    NO_APPLICABLE_ROLES_MESSAGE = "No applicable roles found in #{ROLE_CLAIM}".freeze
 
     def initialize(raw)
-      claim = self.class.role_claim(raw)
-      @roles_supplied = claim.present?
-      @laa_roles = Array(claim && raw[claim]).map { |role| role.to_s.strip }.reject(&:empty?)
+      @roles_supplied = raw.key?(ROLE_CLAIM)
+      @laa_roles = Array(raw[ROLE_CLAIM]).map { |role| role.to_s.strip }.reject(&:empty?)
     end
 
     delegate :empty?, to: :laa_roles
@@ -93,7 +87,7 @@ module Silas
       raise NoApplicableRoles, NO_APPLICABLE_ROLES_MESSAGE unless roles_supplied
       return if case_worker_roles.empty? || external_user_roles.empty?
 
-      raise MixedPersonaRoles, 'Both internal and external roles found in LAA_APP_ROLES'
+      raise MixedPersonaRoles, "Both internal and external roles found in #{ROLE_CLAIM}"
     end
 
     def mapped_roles(mapping, valid_roles)

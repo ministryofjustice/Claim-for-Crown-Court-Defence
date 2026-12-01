@@ -24,27 +24,9 @@ RSpec.describe Silas::Roles do
 
       it { is_expected.not_to be_empty }
     end
-  end
 
-  describe 'role claim selection' do
     context 'with only the legacy LAA_ROLES claim' do
       let(:raw) { { 'LAA_ROLES' => ['Caseworker'] } }
-
-      it 'falls back to LAA_ROLES' do
-        expect(role_mapping.case_worker_roles).to eq ['case_worker']
-      end
-    end
-
-    context 'with both LAA_APP_ROLES and LAA_ROLES claims' do
-      let(:raw) { { 'LAA_APP_ROLES' => ['Advocate'], 'LAA_ROLES' => ['Caseworker'] } }
-
-      it 'prefers LAA_APP_ROLES' do
-        expect(role_mapping.persona_type).to eq ExternalUser.name
-      end
-    end
-
-    context 'with an empty LAA_APP_ROLES claim alongside LAA_ROLES' do
-      let(:raw) { { 'LAA_APP_ROLES' => [], 'LAA_ROLES' => ['Caseworker'] } }
 
       it { is_expected.to be_empty }
     end

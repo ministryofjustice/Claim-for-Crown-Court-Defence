@@ -55,23 +55,10 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def complete_sign_in(auth)
     log_omniauth_payload(auth)
-    log_laa_roles(auth)
     user, error_message, flash_key = find_existing_user_from_auth(auth)
     return sign_in_and_redirect(user, event: :authentication) if user
 
     redirect_to sign_in_path, flash: { flash_key || :error_summary => error_message || authentication_failed_message }
-  end
-
-  def log_laa_roles(auth)
-    raw = auth.extra&.raw_info || {}
-    claim = Silas::Roles.role_claim(raw)
-    Rails.logger.info({
-      event: 'omniauth_laa_roles',
-      email: auth.info&.email.to_s.downcase,
-      laa_roles_present: claim.present?,
-      laa_roles_claim: claim,
-      laa_roles: claim && raw[claim]
-    }.to_json)
   end
 
   def redirect_to_authentication_failure
@@ -111,7 +98,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def log_omniauth_payload(auth)
-    #return unless Rails.env.development?
+    return unless Rails.env.development?
 
     auth_hash = auth.to_h
     credentials = auth_hash['credentials'] || {}

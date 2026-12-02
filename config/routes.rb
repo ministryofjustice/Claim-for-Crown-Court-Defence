@@ -3,6 +3,11 @@ Rails.application.routes.draw do
   get 'ping',           to: 'heartbeat#ping', format: :json
   get 'healthcheck',    to: 'heartbeat#healthcheck',  as: 'healthcheck', format: :json
 
+  get '/manifest.json', to: 'web_app_manifests#show', as: :web_app_manifest
+  apple_touch_icon = redirect(status: 302) { ActionController::Base.helpers.asset_path('images/govuk-icon-180.png') }
+  get '/apple-touch-icon(-:size)(-precomposed).png', to: apple_touch_icon, size: /\d+x\d+/, format: false
+  get '/packs/media/images/:name', to: apple_touch_icon, name: /govuk-apple-touch-icon[^\/]*/, format: false
+
   match '(*any)', to: 'pages#servicedown', via: :all if Settings.maintenance_mode_enabled?
 
   get 'servicedown',    to: 'pages#servicedown',      as: :service_down_page

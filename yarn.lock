@@ -2215,9 +2215,9 @@ tapable@^2.3.3:
   integrity sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==
 
 through2@^5.0.1:
-  version "5.0.12"
-  resolved "https://registry.yarnpkg.com/through2/-/through2-5.0.12.tgz#9425736935f6c9c4f174fa7ad4d21722af638d9b"
-  integrity sha512-jB27X6bxGfqls4H2nhYRw0s4SvTMUBQHGowymrXDzMDb0iJGqChY65IK1NFUnvz09zyDxZUOMarxl87Dr1nXAw==
+  version "5.0.13"
+  resolved "https://registry.yarnpkg.com/through2/-/through2-5.0.13.tgz#e6c2dd69e8cbc1eea263afeee06551dbff1f883c"
+  integrity sha512-3dPKwpiorpPWWFQ5GqGqS3b/FLApehO3bBFxDlIElVncxivV5MnzQ6xvHp2DwV7J492IS1q2QBnZq6lHNrribg==
   dependencies:
     readable-stream "^4.7.0"
 

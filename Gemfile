@@ -79,7 +79,7 @@ group :development, :test do
   gem 'rspec_junit_formatter'
   gem 'net-ssh', '~> 8.1'
   gem 'net-scp', '~> 4.2'
-  gem 'rubocop', '~> 1.92'
+  gem 'rubocop', '~> 1.93'
   gem 'rubocop-capybara', '~> 3.1'
   gem 'rubocop-factory_bot', '~> 2.28'
   gem 'rubocop-rspec', '~> 3.10'

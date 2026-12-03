@@ -19,6 +19,8 @@ class ZendeskSender
     { success: true, response_message: "#{feedback_type.titleize} submitted" }
   rescue ZendeskAPI::Error::ClientError => e
     catch_error(e)
+  rescue ZendeskAPI::Error::NoMethodError => e
+    catch_error(e)
   end
 
   private

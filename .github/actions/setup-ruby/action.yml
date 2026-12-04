@@ -1,0 +1,23 @@
+name: Set up Ruby
+description: >-
+  Sets up Ruby and installs gems. Obtains an Octo STS token so Bundler can fetch
+  the internal ministryofjustice/laa-cda git dependency. The calling job needs
+  the id-token: write permission.
+
+runs:
+  using: composite
+  steps:
+    - name: Obtain Octo STS token for laa-cda
+      id: octo_sts
+      uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+      with:
+        scope: ministryofjustice/laa-cda
+        identity: ministryofjustice-Claim-for-Crown-Court-Defence
+
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
+      env:
+        BUNDLE_GITHUB__COM: x-access-token:${{ steps.octo_sts.outputs.token }}
+      with:
+        ruby-version: .ruby-version
+        bundler-cache: true

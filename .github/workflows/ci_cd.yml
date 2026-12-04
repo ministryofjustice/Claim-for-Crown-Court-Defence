@@ -23,10 +23,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+      id-token: write
     uses: ./.github/workflows/test_shards.yml
 
   prepare-cucumber-database:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/cucumber_database.yml
 
   rspec-tests:
@@ -35,6 +39,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      id-token: write
     env:
         AWS_REGION: eu-west-2
         AWS_ACCESS_KEY_ID: test
@@ -66,10 +71,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
-        with:
-          ruby-version: .ruby-version
-          bundler-cache: true
+        uses: ./.github/actions/setup-ruby
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -133,6 +135,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      id-token: write
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -159,10 +162,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
-        with:
-          ruby-version: .ruby-version
-          bundler-cache: true
+        uses: ./.github/actions/setup-ruby
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -230,6 +230,9 @@ jobs:
 
   other-tests:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -250,10 +253,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f
-        with:
-          ruby-version: .ruby-version
-          bundler-cache: true
+        uses: ./.github/actions/setup-ruby
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -325,8 +325,17 @@ jobs:
           echo "ECR_REGISTRY_URL: ${ECR_REGISTRY_URL}"
           echo "ECR_REPOSITORY: ${ECR_REPOSITORY}"
           echo "GITHUB_SHA: ${GITHUB_SHA}"
+      - name: Obtain Octo STS token for laa-cda
+        id: octo_sts
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+        with:
+          scope: ministryofjustice/laa-cda
+          identity: ministryofjustice-Claim-for-Crown-Court-Defence
+
       - name: Build image
         id: build-image
+        env:
+          BUNDLE_GITHUB__COM: x-access-token:${{ steps.octo_sts.outputs.token }}
         run: |
           .github/build.sh
           

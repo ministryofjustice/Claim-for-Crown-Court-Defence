@@ -6,7 +6,8 @@ if [ -z "${ECR_REGISTRY_URL:-}" ] || \
   [ -z "${ECR_REPOSITORY:-}" ] || \
   [ -z "${ECR_REGION:-}" ] || \
   [ -z "${GITHUB_REF_NAME:-}" ] || \
-  [ -z "${GITHUB_SHA:-}" ]
+  [ -z "${GITHUB_SHA:-}" ] || \
+  [ -z "${BUNDLE_GITHUB__COM:-}" ]
 then
   echo "Missing environment vars required to build and push the image"
   exit 1
@@ -21,6 +22,7 @@ printf 'Registry tag: %s\n' "${docker_registry_tag}"
 printf '%s\n' '------------------------------------------------------------------------'
 
 docker build \
+  --secret id=bundle_github,env=BUNDLE_GITHUB__COM \
   --build-arg VERSION_NUMBER="NOT USED ANYMORE" \
   --build-arg BUILD_DATE="$(date +%Y-%m-%dT%H:%M:%S%z)" \
   --build-arg COMMIT_ID="${GITHUB_SHA}" \

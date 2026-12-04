@@ -37,7 +37,16 @@ jobs:
       - name: Login to ECR
         uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783
 
+      - name: Obtain Octo STS token for laa-cda
+        id: octo_sts
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+        with:
+          scope: ministryofjustice/laa-cda
+          identity: ministryofjustice-Claim-for-Crown-Court-Defence
+
       - name: Build and push image
+        env:
+          BUNDLE_GITHUB__COM: x-access-token:${{ steps.octo_sts.outputs.token }}
         run: .github/build.sh
 
   sast-scan:

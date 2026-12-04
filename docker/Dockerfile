@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 FROM ruby:3.4.13-alpine3.24 AS base
 
 # Stage 1: installs gems and npm packages
@@ -33,7 +35,10 @@ COPY Gemfile Gemfile.lock .ruby-version $APP_HOME/
 
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
-RUN gem install bundler -v "$(tail -1 Gemfile.lock | tr -d " ")" \
+# The optional bundle_github secret holds GitHub credentials for fetching the
+# internal laa-cda gem. It is only exposed to this RUN step.
+RUN --mount=type=secret,id=bundle_github,env=BUNDLE_GITHUB__COM \
+    gem install bundler -v "$(tail -1 Gemfile.lock | tr -d " ")" \
 && bundle config without test development \
 && bundle install --jobs 4 --retry 3 \
 && rm -rf /usr/local/bundle/cache/*.gem \

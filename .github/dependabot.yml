@@ -46,7 +46,9 @@ updates:
   allow:
     - dependency-type: "all"
 - package-ecosystem: github-actions
-  directory: "/"
+  directories:
+    - "/"
+    - "/.github/actions/*"
   schedule:
     interval: daily
     time: "03:00"

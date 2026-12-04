@@ -43,7 +43,7 @@ gem 'pg',                     '~> 1.7.0'
 gem 'propshaft'
 gem 'rails', '~> 8.1.4'
 gem 'rainbow', '>= 3.1.1'
-gem 'redis',                  '~> 6.1.0'
+gem 'redis',                  '~> 6.1.1'
 gem 'rubyzip'
 gem 'config',                 '~> 5.6' # this gem provides our Settings.xxx mechanism
 gem 'sentry-rails', '~> 7.3'
